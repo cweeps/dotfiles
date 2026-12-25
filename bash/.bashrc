@@ -108,23 +108,49 @@ PROMPT_COMMAND=__error_led
 # remove color_prompt specific variables
 unset COLOR BLUE RED GREEN NC CHAR color_prompt force_color_prompt
 
-# If this is an xterm set the title to user@host:  dir
+# If this is an xterm-like terminal, set the title to user@host:  dir
 case "$TERM" in
-xterm* | rxvt*)
+xterm* | rxvt* | foot* | screen* | tmux*)
 	PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h:  \w\a\]$PS1"
 	;;
 *) ;;
 esac
 
-# enable color support of ls and also add handy aliases
+# enable color support of ls and grep
 if command -v dircolors >/dev/null; then
-	test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+	# custom palettes: Debian-style (~/.dircolors), Arch/Fedora-style
+	# (~/.dir_colors, /etc/DIR_COLORS); otherwise dircolors' built-in defaults
+	if [ -r ~/.dircolors ]; then
+		eval "$(dircolors -b ~/.dircolors)"
+	elif [ -r ~/.dir_colors ]; then
+		eval "$(dircolors -b ~/.dir_colors)"
+	elif [ -r /etc/DIR_COLORS ]; then
+		eval "$(dircolors -b /etc/DIR_COLORS)"
+	else
+		eval "$(dircolors -b)"
+	fi
 
 	alias ls='ls --color=auto'
 	alias grep='grep --color=auto'
 fi
 
 # Alias definitions
+# universal aliases
+alias l='ls -la'
+alias ip='ip --color=auto'
+alias dufl='duf --only local'
+alias ncdu='ncdu -x --color dark --exclude-kernfs'
+
+# universal helpers
+digshort() {
+	dig +nocmd +noall +answer +ttlunits $1 A $2 $1 AAAA $2
+}
+
+checkcert() {
+	openssl crl2pkcs7 -nocrl -certfile "$1" | openssl pkcs7 -print_certs -noout
+}
+
+# setup-specific ones go in ~/.bash_aliases
 if [ -f ~/.bash_aliases ]; then
 	# shellcheck disable=SC1090
 	. ~/.bash_aliases
