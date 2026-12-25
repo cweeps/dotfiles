@@ -6,6 +6,9 @@ vim.opt.number = true
 vim.opt.cursorline = true
 -- set swapfile dir
 vim.opt.directory = "./"
+-- split buffers to the right and below
+vim.opt.splitright = true
+vim.opt.splitbelow = true
 -- enable clipboard
 vim.opt.clipboard = "unnamedplus"
 
